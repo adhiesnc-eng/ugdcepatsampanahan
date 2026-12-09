@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Petugas UGD & Ranap - Puskesmas Sampanahan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <!-- Layar Kunci PIN Petugas -->
+  <div id="pin-screen" class="fixed inset-0 bg-slate-900/95 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-5">
+      <div class="text-center">
+        <div class="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center mx-auto text-xl shadow">
+          <i class="fa-solid fa-user-nurse"></i>
+        </div>
+        <h2 class="font-extrabold text-slate-900 text-lg mt-3">Akses Petugas Jaga UGD</h2>
+        <p class="text-xs text-slate-500 mt-1">Masukkan PIN Petugas UPTD Puskesmas Sampanahan</p>
+      </div>
+
+      <form id="pin-form" class="space-y-4">
+        <div class="relative">
+          <input type="password" id="pin-input" inputmode="numeric" maxlength="6" required placeholder="Masukkan PIN (Default: 1234)"
+            class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-300 text-center font-bold tracking-widest text-lg focus:outline-none focus:border-teal-600" />
+          <button type="button" id="toggle-pin" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
+            <i class="fa-solid fa-eye" id="eye-icon"></i>
+          </button>
+        </div>
+        <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 rounded-xl transition shadow">
+          Buka Panel Kontrol
+        </button>
+      </form>
+      <div class="text-center">
+        <a href="index.html" class="text-xs text-slate-500 hover:text-teal-700 underline">← Kembali ke Halaman Publik</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Panel -->
+  <header class="bg-teal-900 text-white py-4 px-4 shadow">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="font-extrabold text-base sm:text-lg">PANEL KONTROL UGD & RAWAT INAP</h1>
+        <p class="text-xs text-teal-200">UPTD Puskesmas Sampanahan • Sinkron Kalender Bu Karo & Bidkor</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="jadwal.html" class="text-xs bg-teal-700 hover:bg-teal-600 px-3 py-2 rounded-lg font-bold">
+          <i class="fa-solid fa-calendar-days mr-1"></i> Kalender Jaga
+        </a>
+        <a href="index.html" target="_blank" class="text-xs bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg font-semibold">
+          <i class="fa-solid fa-globe mr-1"></i> Lihat Web
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-8 space-y-8">
+
+    <!-- 1. Kontrol Bed Ranap & UGD -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+        <div>
+          <h2 class="font-extrabold text-slate-900 text-lg">1. Update Ketersediaan Tempat Tidur (Bed)</h2>
+          <p class="text-xs text-slate-500">Klik tombol (+) atau (-) pada jumlah pasien terisi, lalu simpan perubahan.</p>
+        </div>
+      </div>
+      <div id="admin-bed-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 2. Jadwal Sinkron Bu Karo & Bidkor + Logistik -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-4">
+        <h2 class="font-extrabold text-slate-900 text-lg">2. Tim Jaga (Dari Kalender Bu Karo & Bidkor), Ambulans & O2</h2>
+        <p class="text-xs text-slate-500">Perawat & Bidan otomatis terbaca dari koleksi <code class="bg-slate-100 px-1 rounded">jadwal_jaga</code> sesuai tanggal & shift[span_3](start_span)[span_3](end_span).</p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Jadwal</label>
+          <input type="date" id="in-tanggal" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Shift Jaga</label>
+          <select id="in-shift" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold">
+            <option value="Pagi">Pagi</option>
+            <option value="Siang">Siang</option>
+            <option value="Malam">Malam</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2 bg-teal-50/70 border border-teal-200 rounded-xl p-3.5 text-xs space-y-1">
+          <p class="font-bold text-teal-900">Tim Terbaca dari Kalender (jadwal.html):</p>
+          <p id="preview-tim-kalender" class="text-teal-800">Memuat jadwal...</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Dokter Jaga / On-Call</label>
+          <input type="text" id="in-dokter" placeholder="Contoh: dr. ..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Driver Ambulans Jaga</label>
+          <input type="text" id="in-driver" placeholder="Contoh: Adi Purnomo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Status Ambulans Puskesmas</label>
+          <select id="in-ambulans" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold">
+            <option value="Standby di UGD">Standby di UGD</option>
+            <option value="Sedang Merujuk Pasien">Sedang Merujuk Pasien</option>
+            <option value="Penjemputan Pasien">Penjemputan Pasien</option>
+            <option value="Perawatan / Pengisian BBM">Perawatan / Pengisian BBM</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Stok Tabung Oksigen Besar (Siap Pakai)</label>
+          <input type="number" id="in-o2" min="0" value="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+      </div>
+
+      <label class="flex items-center gap-2.5 bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs sm:text-sm font-semibold text-emerald-950 cursor-pointer">
+        <input type="checkbox" id="chk-kirim-wa" class="w-4 h-4 accent-emerald-600 rounded" />
+        <span>Kirim otomatis rekap shift, sisa bed ranap & status ambulans ke WhatsApp (via Google Apps Script)</span>
+      </label>
+
+      <button id="btn-save-all" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-extrabold py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-cloud-arrow-up"></i> SIMPAN & PUBLIKASIKAN REAL-TIME
+      </button>
+    </section>
+
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBzxTYsg87Bqn9sVBqzQrO9PckStZ8geME",
+      authDomain: "absensiugd-46b97.firebaseapp.com",
+      projectId: "absensiugd-46b97",
+      storageBucket: "absensiugd-46b97.firebasestorage.app",
+      messagingSenderId: "1019622789771",
+      appId: "1:1019622789771:web:c315aa1051d94c6b8cfa8e"
+    }; //[span_4](start_span)[span_4](end_span)
+
+    // Token Fonnte disimpan di Kode.gs — tidak ada token di file ini
+    const GS_WEBHOOK_URL = "https://script.google.com/macros/s/ISI_ID_DEPLOYMENT_GS_ANDA/exec";
+    const PETUGAS_PIN = "1234";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let currentBeds = {
+      observasi_ugd: { nama: "Observasi UGD", kapasitas: 4, terisi: 1, ikon: "fa-truck-medical", urutan: 1 },
+      ranap_pria: { nama: "Rawat Inap Pria", kapasitas: 6, terisi: 2, ikon: "fa-bed-pulse", urutan: 2 },
+      ranap_wanita: { nama: "Rawat Inap Wanita", kapasitas: 6, terisi: 2, ikon: "fa-bed-pulse", urutan: 3 },
+      ranap_anak: { nama: "Rawat Inap Anak", kapasitas: 4, terisi: 1, ikon: "fa-child-reaching", urutan: 4 },
+      poned_nifas: { nama: "PONED / Nifas", kapasitas: 3, terisi: 1, ikon: "fa-person-breastfeeding", urutan: 5 },
+      isolasi: { nama: "Ruang Isolasi", kapasitas: 2, terisi: 0, ikon: "fa-shield-virus", urutan: 6 }
+    };
+
+    let currentMonthDays = {};
+
+    document.getElementById('toggle-pin').addEventListener('click', () => {
+      const inp = document.getElementById('pin-input');
+      const icon = document.getElementById('eye-icon');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+      } else {
+        inp.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+      }
+    });
+
+    document.getElementById('pin-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (document.getElementById('pin-input').value.trim() !== PETUGAS_PIN) {
+        Swal.fire('PIN Salah', 'Periksa kembali PIN petugas UGD.', 'error');
+        return;
+      }
+      document.getElementById('pin-screen').classList.add('hidden');
+    });
+
+    function renderAdminBeds() {
+      const container = document.getElementById('admin-bed-list');
+      container.innerHTML = '';
+      const keys = Object.keys(currentBeds).sort((a, b) => (currentBeds[a].urutan || 99) - (currentBeds[b].urutan || 99));
+      keys.forEach(key => {
+        const b = currentBeds[key];
+        const kosong = b.kapasitas - b.terisi;
+        container.innerHTML += `
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-sm text-slate-900">${b.nama}</h3>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-teal-100 text-teal-800">Sisa: ${kosong}</span>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-600">
+              <span>Kapasitas:</span>
+              <input type="number" min="1" max="20" value="${b.kapasitas}" onchange="updateKap('${key}', this.value)"
+                class="w-16 px-2 py-1 rounded border border-slate-300 text-center font-bold bg-white" />
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-xs font-semibold text-slate-700">Pasien Terisi:</span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="ubahTerisi('${key}', -1)" class="w-8 h-8 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 font-bold">-</button>
+                <span class="w-7 text-center font-extrabold text-base">${b.terisi}</span>
+                <button type="button" onclick="ubahTerisi('${key}', 1)" class="w-8 h-8 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-700 font-bold">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    window.ubahTerisi = (key, delta) => {
+      const b = currentBeds[key];
+      const next = b.terisi + delta;
+      if (next >= 0 && next <= b.kapasitas) {
+        b.terisi = next;
+        renderAdminBeds();
+      }
+    };
+
+    window.updateKap = (key, val) => {
+      const kap = Math.max(1, Number(val) || 1);
+      currentBeds[key].kapasitas = kap;
+      if (currentBeds[key].terisi > kap) currentBeds[key].terisi = kap;
+      renderAdminBeds();
+    };
+
+    function getSelectedShiftTeam() {
+      const tgl = document.getElementById('in-tanggal').value;
+      const shf = document.getElementById('in-shift').value;
+      const bucket = currentMonthDays?.[tgl]?.[shf] || [];
+      const perawat = bucket.filter(x => (x.profesi || "").toLowerCase().includes("perawat")).map(x => x.nama);
+      const bidan = bucket.filter(x => (x.profesi || "").toLowerCase().includes("bidan")).map(x => x.nama);
+      const lain = bucket.filter(x => {
+        const p = (x.profesi || "").toLowerCase();
+        return !p.includes("perawat") && !p.includes("bidan");
+      }).map(x => x.nama);
+
+      return {
+        perawatText: [...perawat, ...lain].join(", ") || "-",
+        bidanText: bidan.join(", ") || "-"
+      };
+    }
+
+    async function loadScheduleForDate(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
+      const ym = dateStr.slice(0, 7);
+      const snap = await getDoc(doc(db, "jadwal_jaga", ym));
+      currentMonthDays = snap.exists() ? (snap.data().days || {}) : {};
+      updatePreviewTeam();
+    }
+
+    function updatePreviewTeam() {
+      const team = getSelectedShiftTeam();
+      document.getElementById('preview-tim-kalender').innerHTML =
+        `<strong>Perawat:</strong> ${team.perawatText} <br> <strong>Bidan:</strong> ${team.bidanText}`;
+    }
+
+    const todayWita = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Makassar", year: "numeric", month: "2-digit", day: "2-digit"
+    }).format(new Date());
+    document.getElementById('in-tanggal').value = todayWita;
+
+    document.getElementById('in-tanggal').addEventListener('change', (e) => loadScheduleForDate(e.target.value));
+    document.getElementById('in-shift').addEventListener('change', updatePreviewTeam);
+
+    onSnapshot(doc(db, "ugd_sampanahan", "status_ranap"), (snap) => {
+      if (snap.exists()) {
+        const d = snap.data();
+        if (d.bed_status) currentBeds = d.bed_status;
+        if (d.logistik_darurat) {
+          document.getElementById('in-ambulans').value = d.logistik_darurat.status_ambulans || 'Standby di UGD';
+          document.getElementById('in-o2').value = d.logistik_darurat.tabung_o2_besar ?? 4;
+        }
+        if (d.tim_tambahan) {
+          document.getElementById('in-dokter').value = d.tim_tambahan.dokter || '';
+          document.getElementById('in-driver').value = d.tim_tambahan.driver_ambulans || '';
+        }
+      }
+      renderAdminBeds();
+    });
+
+    loadScheduleForDate(todayWita);
+
+    document.getElementById('btn-save-all').addEventListener('click', async () => {
+      const waktuWita = new Date().toLocaleString('id-ID', {
+        timeZone: 'Asia/Makassar', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      }) + ' WITA';
+
+      const tgl = document.getElementById('in-tanggal').value;
+      const shf = document.getElementById('in-shift').value;
+      const team = getSelectedShiftTeam();
+
+      const timTambahan = {
+        dokter: document.getElementById('in-dokter').value.trim(),
+        driver_ambulans: document.getElementById('in-driver').value.trim()
+      };
+
+      const logistikData = {
+        status_ambulans: document.getElementById('in-ambulans').value,
+        tabung_o2_besar: Number(document.getElementById('in-o2').value) || 0
+      };
+
+      try {
+        await setDoc(doc(db, "ugd_sampanahan", "status_ranap"), {
+          bed_status: currentBeds,
+          tim_tambahan: timTambahan,
+          logistik_darurat: logistikData,
+          updated_at: waktuWita
+        }, { merge: true });
+
+        let waStatusText = "";
+        if (document.getElementById('chk-kirim-wa').checked && GS_WEBHOOK_URL && !GS_WEBHOOK_URL.includes("ISI_ID_DEPLOYMENT_GS_ANDA")) {
+          const barisBed = Object.values(currentBeds)
+            .sort((a, b) => (a.urutan || 99) - (b.urutan || 99))
+            .map(b => `• ${b.nama}: sisa *${Math.max(0, b.kapasitas - b.terisi)}* / ${b.kapasitas}`)
+            .join("\n");
+
+          try {
+            await fetch(GS_WEBHOOK_URL, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                tipe: "rekap_shift",
+                waktu: waktuWita,
+                shift: shf,
+                tanggal: tgl,
+                perawat: team.perawatText,
+                bidan: team.bidanText,
+                dokter: timTambahan.dokter || "-",
+                driver: timTambahan.driver_ambulans || "-",
+                status_ambulans: logistikData.status_ambulans,
+                tabung_o2_besar: logistikData.tabung_o2_besar,
+                baris_bed: barisBed
+              })
+            });
+            waStatusText = "<br><span class='text-emerald-700 font-bold'>Permintaan rekap WA telah dikirim ke Google Apps Script!</span>";
+          } catch (waErr) {
+            waStatusText = `<br><span class='text-amber-700'>Catatan WA: ${waErr.message}</span>`;
+          }
+        }
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Berhasil Dipublikasikan!',
+          html: `Status bed & logistik tersimpan ke Firestore.${waStatusText}`
+        });
+      } catch (err) {
+        Swal.fire('Gagal Menyimpan', 'Periksa Firestore Rules: ' + err.message, 'error');
+      }
+    });
+  </script>
+</body>
+</html>
