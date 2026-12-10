@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Petugas UGD & Ranap - Puskesmas Sampanahan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-shake { animation: shake 0.3s ease-in-out; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-28 selection:bg-teal-600 selection:text-white">
+
+  <!-- Layar Kunci PIN Petugas (Touch Numpad + Keyboard Support) -->
+  <div id="pin-screen" class="fixed inset-0 bg-slate-950/90 backdrop-blur-xl z-50 flex items-center justify-center p-4">
+    <div id="pin-card" class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-2xl space-y-6 border border-slate-100">
+      <div class="text-center">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center mx-auto text-2xl shadow-lg shadow-teal-600/25">
+          <i class="fa-solid fa-user-nurse"></i>
+        </div>
+        <h2 class="font-extrabold text-slate-900 text-xl mt-3.5">Akses Petugas Jaga</h2>
+        <p class="text-xs text-slate-500 mt-1">Masukkan 4 digit PIN UGD Puskesmas Sampanahan</p>
+      </div>
+
+      <!-- Indikator Titik PIN -->
+      <div class="flex flex-col items-center space-y-2">
+        <div id="pin-dots" class="flex items-center justify-center gap-3.5 py-2">
+          <span class="pin-dot w-4 h-4 rounded-full border-2 border-slate-300 transition-all duration-150"></span>
+          <span class="pin-dot w-4 h-4 rounded-full border-2 border-slate-300 transition-all duration-150"></span>
+          <span class="pin-dot w-4 h-4 rounded-full border-2 border-slate-300 transition-all duration-150"></span>
+          <span class="pin-dot w-4 h-4 rounded-full border-2 border-slate-300 transition-all duration-150"></span>
+        </div>
+        <p id="pin-hint" class="text-[11px] font-semibold text-slate-400">Default PIN: 1234</p>
+      </div>
+
+      <!-- Numpad Layar Sentuh -->
+      <div class="grid grid-cols-3 gap-2.5 select-none">
+        <button type="button" onclick="pressPin('1')" class="h-13 py-3.5 rounded-2xl bg-slate-100 hover:bg-teal-50 hover:text-teal-700 active:scale-95 font-extrabold text-lg text-slate-800 transition">1</button>
+        <button type="button" onclick="pressPin('2')" class="h-13 py-3.5 rounded-2xl bg-slate-100 hover:bg-teal-50 hover:text-teal-700 active:scale-95 font-extrabold text-lg text-slate-800 transition">2</button>
+        <button type="button" onclick="pressPin('3')" class="h-13 py-3.5 rounded-2xl bg-slate-100 hover:bg-teal-50 hover:text-teal-700 active:scale-95 font-extrabold text-lg text-slate-800 transition">3</button>
+        <button type="button" onclick="pressPin('4')" class="h-13 py-3.5 rounded-2xl bg-slate-100 hover:bg-teal-50 hover:text-teal-700 active:scale-95 font-extrabold text-lg text-slate-800 transition">4</button>
+        <button type="button" onclick="pressPin('5')" class="h-13 py-3.5 rounded-2xl bg-slate-100 hover:bg-teal-50 hover:text-teal-700 active:scale-95 font-extrabold text-lg text-slate-800 transition">5</button>
+        <button type="button" onclick="pressPin('6')" class="h-13 py-3.5 rounded-2xl bg-slate-100 hover:bg-teal-50 hover:text-teal-700 active:scale-95 font-extrabold text-lg text-slate-800 transition">6</button>
+        <button type="button" onclick="pressPin('7')" class="h-13 py-3.5 rounded-2xl bg-slate-100 hover:bg-teal-50 hover:text-teal-700 active:scale-95 font-extrabold text-lg text-slate-800 transition">7</button>
+        <button type="button" onclick="pressPin('8')" class="h-13 py-3.5 rounded-2xl bg-slate-100 hover:bg-teal-50 hover:text-teal-700 active:scale-95 font-extrabold text-lg text-slate-800 transition">8</button>
+        <button type="button" onclick="pressPin('9')" class="h-13 py-3.5 rounded-2xl bg-slate-100 hover:bg-teal-50 hover:text-teal-700 active:scale-95 font-extrabold text-lg text-slate-800 transition">9</button>
+        <button type="button" onclick="clearPin()" class="h-13 py-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 active:scale-95 font-bold text-xs text-rose-600 transition">Reset</button>
+        <button type="button" onclick="pressPin('0')" class="h-13 py-3.5 rounded-2xl bg-slate-100 hover:bg-teal-50 hover:text-teal-700 active:scale-95 font-extrabold text-lg text-slate-800 transition">0</button>
+        <button type="button" onclick="backspacePin()" class="h-13 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 font-bold text-base text-slate-600 transition"><i class="fa-solid fa-delete-left"></i></button>
+      </div>
+
+      <div class="text-center pt-1">
+        <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-teal-700 transition">
+          <i class="fa-solid fa-arrow-left"></i> Kembali ke Halaman Publik
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Panel -->
+  <header class="bg-gradient-to-r from-teal-950 via-teal-900 to-emerald-950 text-white py-4 px-4 sticky top-0 z-30 shadow-lg">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-emerald-300 text-lg">
+          <i class="fa-solid fa-sliders"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-sm sm:text-lg tracking-tight">PANEL KONTROL UGD & RANAP</h1>
+          <p class="text-[11px] sm:text-xs text-teal-200/90">UPTD Puskesmas Sampanahan • Real-Time Sync</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="jadwal.html" class="text-xs bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 py-2 rounded-full font-bold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-calendar-days text-emerald-300"></i> Kalender
+        </a>
+        <a href="index.html" target="_blank" class="text-xs bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-3.5 py-2 rounded-full font-extrabold shadow-sm transition flex items-center gap-1.5">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Lihat Web
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-7 space-y-7">
+
+    <!-- 1. Kontrol Bed Ranap & UGD -->
+    <section class="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 p-5 sm:p-7">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-6">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-2xl bg-teal-600 text-white font-extrabold text-sm flex items-center justify-center shadow-sm">1</span>
+          <div>
+            <h2 class="font-extrabold text-slate-900 text-base sm:text-lg">Ketersediaan Tempat Tidur (Bed)</h2>
+            <p class="text-xs text-slate-500">Gunakan tombol <strong class="text-slate-700">+</strong> atau <strong class="text-slate-700">-</strong> untuk memperbarui jumlah pasien terisi.</p>
+          </div>
+        </div>
+        <div id="summary-badge-admin" class="text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+          Total Kosong: - Bed
+        </div>
+      </div>
+
+      <div id="admin-bed-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 2. Jadwal Sinkron Bu Karo & Bidkor + Logistik -->
+    <section class="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 p-5 sm:p-7 space-y-6">
+      <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+        <span class="w-9 h-9 rounded-2xl bg-teal-600 text-white font-extrabold text-sm flex items-center justify-center shadow-sm">2</span>
+        <div>
+          <h2 class="font-extrabold text-slate-900 text-base sm:text-lg">Tim Jaga, Status Ambulans & Logistik O2</h2>
+          <p class="text-xs text-slate-500">Perawat & Bidan otomatis terbaca dari <code class="bg-slate-100 text-teal-800 px-1.5 py-0.5 rounded-md font-semibold">jadwal_jaga</code> sesuai tanggal & shift.</p>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Tanggal Jadwal</label>
+          <input type="date" id="in-tanggal" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:bg-white focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Shift Jaga</label>
+          <select id="in-shift" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold focus:bg-white focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition">
+            <option value="Pagi">Shift Pagi (07.00 – 14.00)</option>
+            <option value="Siang">Shift Siang (14.00 – 21.00)</option>
+            <option value="Malam">Shift Malam (21.00 – 07.00)</option>
+          </select>
+        </div>
+
+        <!-- Preview Tim Kalender -->
+        <div class="sm:col-span-2 bg-gradient-to-r from-teal-50 to-emerald-50/70 border border-teal-200/70 rounded-2xl p-4 text-xs space-y-1.5">
+          <div class="flex items-center gap-2 font-extrabold text-teal-900">
+            <i class="fa-solid fa-users-viewfinder text-teal-600"></i>
+            <span>Tim Terbaca Otomatis dari Kalender Jaga:</span>
+          </div>
+          <p id="preview-tim-kalender" class="text-teal-800 leading-relaxed pl-5">Memuat jadwal...</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Dokter Jaga / On-Call</label>
+          <div class="relative">
+            <i class="fa-solid fa-user-doctor absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" id="in-dokter" placeholder="Contoh: dr. Alfan Satria" class="w-full pl-9 pr-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium focus:bg-white focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Driver Ambulans Jaga</label>
+          <div class="relative">
+            <i class="fa-solid fa-truck-medical absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" id="in-driver" placeholder="Contoh: Adi Purnomo" class="w-full pl-9 pr-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium focus:bg-white focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Status Ambulans Puskesmas</label>
+          <select id="in-ambulans" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold focus:bg-white focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition">
+            <option value="Standby di UGD">🟢 Standby di UGD</option>
+            <option value="Sedang Merujuk Pasien">🟡 Sedang Merujuk Pasien</option>
+            <option value="Penjemputan Pasien">🟠 Penjemputan Pasien</option>
+            <option value="Perawatan / Pengisian BBM">🔴 Perawatan / Pengisian BBM</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Stok Tabung Oksigen Besar (Siap Pakai)</label>
+          <div class="relative">
+            <i class="fa-solid fa-lungs absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="number" id="in-o2" min="0" value="4" class="w-full pl-9 pr-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold focus:bg-white focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition" />
+          </div>
+        </div>
+      </div>
+
+      <label class="flex items-start sm:items-center gap-3 bg-emerald-50/80 hover:bg-emerald-50 border border-emerald-200/80 rounded-2xl p-4 text-xs sm:text-sm font-semibold text-emerald-950 cursor-pointer transition">
+        <input type="checkbox" id="chk-kirim-wa" class="w-5 h-5 mt-0.5 sm:mt-0 accent-emerald-600 rounded-lg shrink-0" />
+        <span>Kirim otomatis rekap shift, sisa bed ranap & status ambulans ke grup/nomor WhatsApp UGD (via Google Apps Script)</span>
+      </label>
+    </section>
+
+  </main>
+
+  <!-- Floating Bottom Action Bar -->
+  <div class="fixed bottom-4 inset-x-4 z-30 pointer-events-none">
+    <div class="max-w-3xl mx-auto pointer-events-auto">
+      <button id="btn-save-all" class="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white font-extrabold py-4 px-6 rounded-2xl shadow-xl shadow-teal-950/25 active:scale-[0.99] transition-all flex items-center justify-center gap-2.5 text-sm sm:text-base">
+        <i class="fa-solid fa-cloud-arrow-up text-lg"></i>
+        <span>SIMPAN & PUBLIKASIKAN REAL-TIME</span>
+      </button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBzxTYsg87Bqn9sVBqzQrO9PckStZ8geME",
+      authDomain: "absensiugd-46b97.firebaseapp.com",
+      projectId: "absensiugd-46b97",
+      storageBucket: "absensiugd-46b97.firebasestorage.app",
+      messagingSenderId: "1019622789771",
+      appId: "1:1019622789771:web:c315aa1051d94c6b8cfa8e"
+    };
+
+    const GS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyxI-xg9roUZTLfUNhTfiCkIe2JEmOQuhomqj8YZMGMpEgjfXmJX6DPHnprQcmtbzJ2/exec";
+    const PETUGAS_PIN = "1234";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let currentBeds = {
+      observasi_ugd: { nama: "Observasi UGD", kapasitas: 4, terisi: 1, ikon: "fa-truck-medical", urutan: 1 },
+      ranap_pria: { nama: "Rawat Inap Pria", kapasitas: 6, terisi: 2, ikon: "fa-bed-pulse", urutan: 2 },
+      ranap_wanita: { nama: "Rawat Inap Wanita", kapasitas: 6, terisi: 2, ikon: "fa-bed-pulse", urutan: 3 },
+      ranap_anak: { nama: "Rawat Inap Anak", kapasitas: 4, terisi: 1, ikon: "fa-child-reaching", urutan: 4 },
+      poned_nifas: { nama: "PONED / Nifas", kapasitas: 3, terisi: 1, ikon: "fa-person-breastfeeding", urutan: 5 },
+      isolasi: { nama: "Ruang Isolasi", kapasitas: 2, terisi: 0, ikon: "fa-shield-virus", urutan: 6 }
+    };
+
+    let currentMonthDays = {};
+    let enteredPin = "";
+
+    function updatePinUI() {
+      const dots = document.querySelectorAll('.pin-dot');
+      dots.forEach((dot, i) => {
+        if (i < enteredPin.length) {
+          dot.classList.remove('border-slate-300');
+          dot.classList.add('bg-teal-600', 'border-teal-600', 'scale-110');
+        } else {
+          dot.classList.add('border-slate-300');
+          dot.classList.remove('bg-teal-600', 'border-teal-600', 'scale-110');
+        }
+      });
+    }
+
+    function verifyPin() {
+      if (enteredPin === PETUGAS_PIN) {
+        document.getElementById('pin-screen').classList.add('hidden');
+      } else {
+        const card = document.getElementById('pin-card');
+        const hint = document.getElementById('pin-hint');
+        card.classList.add('animate-shake');
+        hint.textContent = "PIN salah, silakan coba lagi!";
+        hint.classList.replace('text-slate-400', 'text-red-600');
+        setTimeout(() => {
+          card.classList.remove('animate-shake');
+          enteredPin = "";
+          updatePinUI();
+        }, 400);
+      }
+    }
+
+    window.pressPin = (digit) => {
+      if (enteredPin.length >= 4) return;
+      enteredPin += digit;
+      updatePinUI();
+      if (enteredPin.length === 4) {
+        setTimeout(verifyPin, 120);
+      }
+    };
+
+    window.backspacePin = () => {
+      enteredPin = enteredPin.slice(0, -1);
+      updatePinUI();
+    };
+
+    window.clearPin = () => {
+      enteredPin = "";
+      updatePinUI();
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('pin-screen').classList.contains('hidden')) return;
+      if (/^[0-9]$/.test(e.key)) window.pressPin(e.key);
+      else if (e.key === 'Backspace') window.backspacePin();
+      else if (e.key === 'Escape') window.clearPin();
+    });
+
+    function renderAdminBeds() {
+      const container = document.getElementById('admin-bed-list');
+      container.innerHTML = '';
+      let totalKosong = 0;
+      let totalKap = 0;
+
+      const keys = Object.keys(currentBeds).sort((a, b) => (currentBeds[a].urutan || 99) - (currentBeds[b].urutan || 99));
+      keys.forEach(key => {
+        const b = currentBeds[key];
+        const kosong = Math.max(0, b.kapasitas - b.terisi);
+        totalKosong += kosong;
+        totalKap += b.kapasitas;
+
+        const pct = b.kapasitas > 0 ? Math.round((b.terisi / b.kapasitas) * 100) : 0;
+        const isPenuh = kosong === 0;
+        const badgeClass = isPenuh
+          ? 'bg-red-100 text-red-700'
+          : (kosong <= 1 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700');
+        const barColor = isPenuh
+          ? 'bg-red-500'
+          : (kosong <= 1 ? 'bg-amber-500' : 'bg-emerald-500');
+
+        container.innerHTML += `
+          <div class="rounded-2xl border border-slate-200/80 p-4 bg-slate-50/70 hover:bg-white hover:shadow-md transition-all space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 shrink-0 rounded-xl bg-teal-100/80 text-teal-700 flex items-center justify-center text-sm">
+                  <i class="fa-solid ${b.ikon || 'fa-bed'}"></i>
+                </div>
+                <h3 class="font-extrabold text-sm text-slate-900 truncate">${b.nama}</h3>
+              </div>
+              <span class="shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full ${badgeClass}">
+                ${isPenuh ? 'PENUH' : `Sisa ${kosong}`}
+              </span>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-600 pt-0.5">
+              <span>Kapasitas Bed:</span>
+              <input type="number" min="1" max="20" value="${b.kapasitas}" onchange="updateKap('${key}', this.value)"
+                class="w-16 px-2 py-1 rounded-xl border border-slate-200 text-center font-extrabold bg-white focus:outline-none focus:border-teal-500" />
+            </div>
+
+            <div class="flex items-center justify-between pt-1 border-t border-slate-200/60">
+              <span class="text-xs font-bold text-slate-700">Pasien Terisi:</span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="ubahTerisi('${key}', -1)" class="w-9 h-9 rounded-xl bg-rose-100 hover:bg-rose-200 active:scale-90 text-rose-700 font-extrabold transition flex items-center justify-center">
+                  <i class="fa-solid fa-minus text-xs"></i>
+                </button>
+                <span class="w-8 text-center font-extrabold text-base text-slate-900">${b.terisi}</span>
+                <button type="button" onclick="ubahTerisi('${key}', 1)" class="w-9 h-9 rounded-xl bg-emerald-100 hover:bg-emerald-200 active:scale-90 text-emerald-700 font-extrabold transition flex items-center justify-center">
+                  <i class="fa-solid fa-plus text-xs"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      document.getElementById('summary-badge-admin').textContent = `Total Kosong: ${totalKosong} / ${totalKap} Bed`;
+    }
+
+    window.ubahTerisi = (key, delta) => {
+      const b = currentBeds[key];
+      const next = b.terisi + delta;
+      if (next >= 0 && next <= b.kapasitas) {
+        b.terisi = next;
+        renderAdminBeds();
+      }
+    };
+
+    window.updateKap = (key, val) => {
+      const kap = Math.max(1, Number(val) || 1);
+      currentBeds[key].kapasitas = kap;
+      if (currentBeds[key].terisi > kap) currentBeds[key].terisi = kap;
+      renderAdminBeds();
+    };
+
+    function getSelectedShiftTeam() {
+      const tgl = document.getElementById('in-tanggal').value;
+      const shf = document.getElementById('in-shift').value;
+      const bucket = currentMonthDays?.[tgl]?.[shf] || [];
+      const perawat = bucket.filter(x => (x.profesi || "").toLowerCase().includes("perawat")).map(x => x.nama);
+      const bidan = bucket.filter(x => (x.profesi || "").toLowerCase().includes("bidan")).map(x => x.nama);
+      const lain = bucket.filter(x => {
+        const p = (x.profesi || "").toLowerCase();
+        return !p.includes("perawat") && !p.includes("bidan");
+      }).map(x => x.nama);
+
+      return {
+        perawatText: [...perawat, ...lain].join(", ") || "-",
+        bidanText: bidan.join(", ") || "-"
+      };
+    }
+
+    async function loadScheduleForDate(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
+      const ym = dateStr.slice(0, 7);
+      const snap = await getDoc(doc(db, "jadwal_jaga", ym));
+      currentMonthDays = snap.exists() ? (snap.data().days || {}) : {};
+      updatePreviewTeam();
+    }
+
+    function updatePreviewTeam() {
+      const team = getSelectedShiftTeam();
+      document.getElementById('preview-tim-kalender').innerHTML =
+        `<strong>Perawat:</strong> ${team.perawatText} <br> <strong>Bidan:</strong> ${team.bidanText}`;
+    }
+
+    const todayWita = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Makassar", year: "numeric", month: "2-digit", day: "2-digit"
+    }).format(new Date());
+    document.getElementById('in-tanggal').value = todayWita;
+
+    document.getElementById('in-tanggal').addEventListener('change', (e) => loadScheduleForDate(e.target.value));
+    document.getElementById('in-shift').addEventListener('change', updatePreviewTeam);
+
+    onSnapshot(doc(db, "ugd_sampanahan", "status_ranap"), (snap) => {
+      if (snap.exists()) {
+        const d = snap.data();
+        if (d.bed_status) currentBeds = d.bed_status;
+        if (d.logistik_darurat) {
+          document.getElementById('in-ambulans').value = d.logistik_darurat.status_ambulans || 'Standby di UGD';
+          document.getElementById('in-o2').value = d.logistik_darurat.tabung_o2_besar ?? 4;
+        }
+        if (d.tim_tambahan) {
+          document.getElementById('in-dokter').value = d.tim_tambahan.dokter || '';
+          document.getElementById('in-driver').value = d.tim_tambahan.driver_ambulans || '';
+        }
+      }
+      renderAdminBeds();
+    });
+
+    loadScheduleForDate(todayWita);
+
+    document.getElementById('btn-save-all').addEventListener('click', async () => {
+      const btn = document.getElementById('btn-save-all');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Menyimpan...</span>`;
+
+      const waktuWita = new Date().toLocaleString('id-ID', {
+        timeZone: 'Asia/Makassar', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      }) + ' WITA';
+
+      const tgl = document.getElementById('in-tanggal').value;
+      const shf = document.getElementById('in-shift').value;
+      const team = getSelectedShiftTeam();
+
+      const timTambahan = {
+        dokter: document.getElementById('in-dokter').value.trim(),
+        driver_ambulans: document.getElementById('in-driver').value.trim()
+      };
+
+      const logistikData = {
+        status_ambulans: document.getElementById('in-ambulans').value,
+        tabung_o2_besar: Number(document.getElementById('in-o2').value) || 0
+      };
+
+      try {
+        await setDoc(doc(db, "ugd_sampanahan", "status_ranap"), {
+          bed_status: currentBeds,
+          tim_tambahan: timTambahan,
+          logistik_darurat: logistikData,
+          updated_at: waktuWita
+        }, { merge: true });
+
+        let waStatusText = "";
+        if (document.getElementById('chk-kirim-wa').checked && GS_WEBHOOK_URL && !GS_WEBHOOK_URL.includes("ISI_ID_DEPLOYMENT_GS_ANDA")) {
+          const barisBed = Object.values(currentBeds)
+            .sort((a, b) => (a.urutan || 99) - (b.urutan || 99))
+            .map(b => `• ${b.nama}: sisa *${Math.max(0, b.kapasitas - b.terisi)}* / ${b.kapasitas}`)
+            .join("\n");
+
+          try {
+            await fetch(GS_WEBHOOK_URL, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                tipe: "rekap_shift",
+                waktu: waktuWita,
+                shift: shf,
+                tanggal: tgl,
+                perawat: team.perawatText,
+                bidan: team.bidanText,
+                dokter: timTambahan.dokter || "-",
+                driver: timTambahan.driver_ambulans || "-",
+                status_ambulans: logistikData.status_ambulans,
+                tabung_o2_besar: logistikData.tabung_o2_besar,
+                baris_bed: barisBed
+              })
+            });
+            waStatusText = "<br><span class='text-emerald-700 font-bold'>Permintaan rekap WA telah dikirim ke Google Apps Script!</span>";
+          } catch (waErr) {
+            waStatusText = `<br><span class='text-amber-700'>Catatan WA: ${waErr.message}</span>`;
+          }
+        }
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Berhasil Dipublikasikan!',
+          html: `Status bed & logistik tersimpan ke Firestore.${waStatusText}`,
+          confirmButtonColor: '#0d9488'
+        });
+      } catch (err) {
+        Swal.fire('Gagal Menyimpan', 'Periksa Firestore Rules: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    });
+  </script>
+</body>
+</html>
