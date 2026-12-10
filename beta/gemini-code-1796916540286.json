@@ -1,0 +1,26 @@
+{
+  "name": "UGD & Rawat Inap - Puskesmas Sampanahan",
+  "short_name": "UGD Sampanahan",
+  "description": "Informasi ketersediaan bed rawat inap, jadwal tim jaga, panduan tanda bahaya, dan lapor darurat UGD UPTD Puskesmas Sampanahan.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "lang": "id-ID",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230d9488'/%3E%3Cpath fill='%23ffffff' d='M80 48h32v32h32v32h-32v32H80v-32H48V80h32z'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230d9488'/%3E%3Cpath fill='%23ffffff' d='M212 128h88v84h84v88h-84v84h-88v-84h-84v-88h84z'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
