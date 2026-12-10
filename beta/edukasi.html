@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edukasi Tanda Bahaya UGD - UPTD Puskesmas Sampanahan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50/80 text-slate-800 antialiased pb-24 lg:pb-0 selection:bg-red-600 selection:text-white">
+
+  <!-- Top Alert -->
+  <div class="bg-gradient-to-r from-red-700 via-red-600 to-rose-700 text-white text-xs py-2 px-4 shadow-sm">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <span class="font-bold flex items-center gap-1.5">
+        <i class="fa-solid fa-triangle-exclamation text-amber-300 animate-pulse"></i>
+        EDUKASI MASYARAKAT • KENALI TANDA BAHAYA SEJAK DINI
+      </span>
+      <a href="index.html#lapor-darurat" class="bg-white/15 hover:bg-white/25 px-3 py-0.5 rounded-full font-extrabold text-amber-200 transition">
+        Butuh Ambulans / Lapor UGD →
+      </a>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-white/85 backdrop-blur-xl border-b border-slate-200/70 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-3 group min-w-0">
+        <div class="w-10 h-10 shrink-0 rounded-2xl bg-gradient-to-br from-red-600 to-rose-700 text-white flex items-center justify-center font-bold shadow-md shadow-red-600/20 group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-heart-pulse"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="font-extrabold text-slate-900 text-sm sm:text-base leading-tight truncate">PANDUAN TANDA BAHAYA UGD</p>
+          <p class="text-xs text-slate-500 font-medium truncate">UPTD Puskesmas Sampanahan</p>
+        </div>
+      </a>
+
+      <div class="hidden sm:flex items-center gap-2 text-xs font-bold">
+        <a href="index.html" class="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Beranda UGD</a>
+        <a href="ranap.html" class="px-4 py-2 rounded-full bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200/80 transition">Info Ranap</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="relative overflow-hidden bg-gradient-to-br from-slate-950 via-red-950 to-slate-900 text-white py-11 sm:py-14 px-4">
+    <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-red-500/20 blur-3xl"></div>
+    <div class="relative max-w-6xl mx-auto space-y-5">
+      <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-red-500/20 border border-red-400/30 text-red-200 text-xs font-extrabold uppercase tracking-wider">
+        <i class="fa-solid fa-kit-medical"></i> Panduan Kegawatdaruratan Medis
+      </span>
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">Kapan Harus Segera ke UGD?</h1>
+      <p class="text-slate-200/90 text-sm sm:text-base max-w-3xl leading-relaxed">
+        Datang atau hubungi layanan UGD sedini mungkin bila menemukan gejala berbahaya berikut. Penanganan cepat membantu mencegah komplikasi berat.
+      </p>
+
+      <!-- Search Box Gejala -->
+      <div class="max-w-md pt-1">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input type="text" id="search-gejala" placeholder="Cari gejala (misal: sesak, kejang, demam, hamil)..."
+            class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 text-white placeholder-slate-300 text-xs sm:text-sm focus:outline-none focus:bg-white focus:text-slate-900 focus:placeholder-slate-400 transition" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 sm:py-10 space-y-8">
+
+    <!-- Filter Pills -->
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="filter-bar">
+      <button type="button" data-filter="all" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-extrabold bg-slate-900 text-white shadow-sm transition">
+        Semua Kondisi
+      </button>
+      <button type="button" data-filter="napas" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200/80 hover:border-red-300 transition">
+        <i class="fa-solid fa-lungs text-red-600 mr-1"></i> Napas & Jantung
+      </button>
+      <button type="button" data-filter="saraf" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200/80 hover:border-red-300 transition">
+        <i class="fa-solid fa-brain text-red-600 mr-1"></i> Kejang & Stroke
+      </button>
+      <button type="button" data-filter="hamil" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200/80 hover:border-rose-300 transition">
+        <i class="fa-solid fa-person-pregnant text-rose-600 mr-1"></i> Ibu Hamil
+      </button>
+      <button type="button" data-filter="anak" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200/80 hover:border-amber-300 transition">
+        <i class="fa-solid fa-child text-amber-600 mr-1"></i> Anak & Bayi
+      </button>
+      <button type="button" data-filter="trauma" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200/80 hover:border-slate-400 transition">
+        <i class="fa-solid fa-car-burst text-slate-700 mr-1"></i> Luka & Keracunan
+      </button>
+    </div>
+
+    <!-- Grid Kartu Tanda Bahaya -->
+    <div id="edukasi-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Napas & Jantung -->
+      <div data-cat="napas" class="edu-card bg-white rounded-3xl border-t-4 border-red-600 p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1 transition-all duration-300">
+        <div class="flex items-center justify-between mb-4">
+          <div class="w-11 h-11 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-lungs"></i>
+          </div>
+          <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-red-50 text-red-700">PRIORITAS MERAH</span>
+        </div>
+        <h2 class="font-extrabold text-slate-900 text-base sm:text-lg">Sesak Napas & Nyeri Dada</h2>
+        <ul class="text-xs sm:text-sm text-slate-600 mt-3 space-y-2 list-disc list-inside leading-relaxed">
+          <li>Napas cepat, berat, atau terdengar bunyi mengi/grok.</li>
+          <li>Bibir atau ujung jari tampak kebiruan/pucat.</li>
+          <li>Nyeri atau rasa tertekan di dada yang menjalar ke lengan, leher, atau rahang.</li>
+        </ul>
+      </div>
+
+      <!-- Saraf & Kesadaran -->
+      <div data-cat="saraf" class="edu-card bg-white rounded-3xl border-t-4 border-red-600 p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1 transition-all duration-300">
+        <div class="flex items-center justify-between mb-4">
+          <div class="w-11 h-11 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-brain"></i>
+          </div>
+          <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-red-50 text-red-700">PRIORITAS MERAH</span>
+        </div>
+        <h2 class="font-extrabold text-slate-900 text-base sm:text-lg">Kejang, Pingsan & Tanda Stroke</h2>
+        <ul class="text-xs sm:text-sm text-slate-600 mt-3 space-y-2 list-disc list-inside leading-relaxed">
+          <li>Kejang berulang, tidak sadar, atau sulit dibangunkan.</li>
+          <li>Mulut mencong, bicara pelo/tidak jelas, atau lemah mendadak pada satu sisi tubuh.</li>
+          <li>Sakit kepala hebat mendadak disertai muntah menyemprot.</li>
+        </ul>
+      </div>
+
+      <!-- Kehamilan & Persalinan -->
+      <div data-cat="hamil" class="edu-card bg-white rounded-3xl border-t-4 border-rose-500 p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1 transition-all duration-300">
+        <div class="flex items-center justify-between mb-4">
+          <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-person-pregnant"></i>
+          </div>
+          <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700">PONED SIAGA</span>
+        </div>
+        <h2 class="font-extrabold text-slate-900 text-base sm:text-lg">Tanda Bahaya Kehamilan / Persalinan</h2>
+        <ul class="text-xs sm:text-sm text-slate-600 mt-3 space-y-2 list-disc list-inside leading-relaxed">
+          <li>Perdarahan dari jalan lahir, ketuban pecah dini, atau kontraksi teratur.</li>
+          <li>Sakit kepala hebat, pandangan kabur, atau bengkak mendadak pada wajah/tangan.</li>
+          <li>Gerakan janin berkurang atau tidak terasa.</li>
+        </ul>
+      </div>
+
+      <!-- Anak & Demam -->
+      <div data-cat="anak" class="edu-card bg-white rounded-3xl border-t-4 border-amber-500 p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1 transition-all duration-300">
+        <div class="flex items-center justify-between mb-4">
+          <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-child"></i>
+          </div>
+          <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800">ANAK & BAYI</span>
+        </div>
+        <h2 class="font-extrabold text-slate-900 text-base sm:text-lg">Gawat Darurat pada Anak & Bayi</h2>
+        <ul class="text-xs sm:text-sm text-slate-600 mt-3 space-y-2 list-disc list-inside leading-relaxed">
+          <li>Demam tinggi mendadak, terutama bila disertai kejang atau lemas berat.</li>
+          <li>Tidak mau menyusu/minum, muntah terus-menerus, atau tanda dehidrasi (mata cekung, kencing jarang).</li>
+          <li>Tarikan dinding dada ke dalam saat bernapas.</li>
+        </ul>
+      </div>
+
+      <!-- Trauma & Luka -->
+      <div data-cat="trauma" class="edu-card bg-white rounded-3xl border-t-4 border-amber-500 p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1 transition-all duration-300">
+        <div class="flex items-center justify-between mb-4">
+          <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-car-burst"></i>
+          </div>
+          <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800">TRAUMA & LUKA</span>
+        </div>
+        <h2 class="font-extrabold text-slate-900 text-base sm:text-lg">Kecelakaan, Luka & Patah Tulang</h2>
+        <ul class="text-xs sm:text-sm text-slate-600 mt-3 space-y-2 list-disc list-inside leading-relaxed">
+          <li>Kecelakaan lalu lintas, jatuh dari ketinggian, atau benturan kepala.</li>
+          <li>Perdarahan aktif yang sulit berhenti dengan penekanan langsung.</li>
+          <li>Nyeri hebat/perubahan bentuk pada anggota gerak atau luka bakar luas.</li>
+        </ul>
+      </div>
+
+      <!-- Keracunan & Gigitan -->
+      <div data-cat="trauma" class="edu-card bg-white rounded-3xl border-t-4 border-slate-700 p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1 transition-all duration-300">
+        <div class="flex items-center justify-between mb-4">
+          <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-biohazard"></i>
+          </div>
+          <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">INTOXIKASI</span>
+        </div>
+        <h2 class="font-extrabold text-slate-900 text-base sm:text-lg">Keracunan, Alergi Berat & Gigitan</h2>
+        <ul class="text-xs sm:text-sm text-slate-600 mt-3 space-y-2 list-disc list-inside leading-relaxed">
+          <li>Menelan zat kimia, obat berlebih, makanan basi/beracun, atau paparan asap/gas.</li>
+          <li>Reaksi alergi berat (bengkak bibir/kelopak mata, biduran luas disertai sesak).</li>
+          <li>Gigitan ular/hewan berbisa atau sengatan serangga hebat.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Empty State Pencarian -->
+    <div id="empty-search" class="hidden text-center py-10 bg-white rounded-3xl shadow-sm">
+      <p class="text-sm font-bold text-slate-600">Tidak ditemukan gejala dengan kata kunci tersebut.</p>
+      <p class="text-xs text-slate-400 mt-1">Bila ragu terhadap kondisi pasien, segera hubungi petugas UGD kami.</p>
+    </div>
+
+    <!-- CTA Darurat -->
+    <div class="bg-gradient-to-r from-red-50 via-rose-50 to-amber-50/60 border border-red-200/80 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-sm">
+      <div>
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-700">Layanan Siaga 24 Jam</span>
+        <h3 class="font-extrabold text-red-950 text-lg sm:text-xl mt-0.5">Menemukan Salah Satu Tanda di Atas?</h3>
+        <p class="text-xs sm:text-sm text-red-800/90 mt-1">Segera menuju UGD UPTD Puskesmas Sampanahan atau kirim laporan cepat untuk koordinasi ambulans.</p>
+      </div>
+      <div class="flex flex-wrap gap-2.5 shrink-0">
+        <a href="tel:085822248212" class="inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-5 py-3.5 rounded-2xl shadow transition text-xs sm:text-sm">
+          <i class="fa-solid fa-phone"></i> Telepon UGD
+        </a>
+        <a href="index.html#lapor-darurat" class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold px-5 py-3.5 rounded-2xl shadow-lg shadow-red-600/20 transition text-xs sm:text-sm">
+          <i class="fa-solid fa-truck-medical"></i> Lapor Cepat UGD
+        </a>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="bg-slate-950 text-slate-400 text-xs py-7 px-4 text-center">
+    <p class="font-bold text-slate-200">UPTD Puskesmas Sampanahan • Layanan Gawat Darurat & Rawat Inap 24 Jam</p>
+    <p class="mt-1"><a href="index.html" class="underline text-teal-400 hover:text-teal-300">Kembali ke Beranda</a></p>
+  </footer>
+
+  <!-- Mobile Bottom App Navigation Bar -->
+  <nav class="lg:hidden fixed bottom-3 inset-x-3 z-40 bg-white/90 backdrop-blur-xl border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.12)] rounded-2xl px-2 py-2 flex items-center justify-around text-[11px] font-bold text-slate-600">
+    <a href="index.html" class="flex flex-col items-center gap-1 hover:text-teal-700 px-2 py-1">
+      <i class="fa-solid fa-house-medical text-base"></i>
+      <span>Beranda</span>
+    </a>
+    <a href="index.html#bed-live" class="flex flex-col items-center gap-1 hover:text-teal-700 px-2 py-1">
+      <i class="fa-solid fa-bed text-base"></i>
+      <span>Cek Bed</span>
+    </a>
+    <a href="ranap.html" class="flex flex-col items-center gap-1 hover:text-teal-700 px-2 py-1">
+      <i class="fa-solid fa-clipboard-check text-base"></i>
+      <span>Ranap</span>
+    </a>
+    <a href="edukasi.html" class="flex flex-col items-center gap-1 text-red-600 px-2 py-1">
+      <i class="fa-solid fa-triangle-exclamation text-base"></i>
+      <span>Bahaya</span>
+    </a>
+    <a href="index.html#lapor-darurat" class="flex flex-col items-center gap-1 text-white bg-emerald-600 rounded-xl px-3 py-1.5 shadow-sm">
+      <i class="fa-solid fa-truck-medical text-sm"></i>
+      <span>Ambulans</span>
+    </a>
+  </nav>
+
+  <script>
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.edu-card');
+    const searchInput = document.getElementById('search-gejala');
+    const emptyState = document.getElementById('empty-search');
+    let activeFilter = 'all';
+
+    function applyFilterAndSearch() {
+      const q = searchInput.value.toLowerCase().trim();
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const matchCat = activeFilter === 'all' || card.dataset.cat === activeFilter;
+        const matchText = !q || card.textContent.toLowerCase().includes(q);
+        if (matchCat && matchText) {
+          card.classList.remove('hidden');
+          visibleCount++;
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      emptyState.classList.toggle('hidden', visibleCount > 0);
+    }
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        filterBtns.forEach(b => {
+          b.className = 'filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200/80 hover:border-red-300 transition';
+        });
+        btn.className = 'filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-extrabold bg-slate-900 text-white shadow-sm transition';
+        applyFilterAndSearch();
+      });
+    });
+
+    searchInput.addEventListener('input', applyFilterAndSearch);
+  </script>
+</body>
+</html>
